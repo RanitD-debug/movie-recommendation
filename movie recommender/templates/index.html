@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Movieverse — Recommendations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="theme-color" content="#0f172a" />
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 font-sans">
+
+  <!-- ===== HEADER ===== -->
+  <header class="sticky top-0 z-20 bg-slate-950/70 backdrop-blur-lg border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <h1 class="text-2xl font-extrabold tracking-tight text-indigo-400"> Movieverse</h1>
+      <nav class="flex gap-6 text-slate-300 text-sm">
+        <a href="#" id="homeTab" class="relative hover:text-white">Home</a>
+        <a href="#" id="popularTab" class="relative hover:text-white">Popular</a>
+        <div class="relative">
+          <span id="genreToggle" class="cursor-pointer hover:text-white">Genres</span>
+          <div id="genreDropdown" class="absolute hidden bg-slate-900 mt-2 rounded shadow-lg p-2 min-w-[100px]">
+            <!-- Genres dynamically populated -->
+          </div>
+        </div>
+        <a href="#" id="aboutTab" class="relative hover:text-white">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section id="heroSection" class="relative h-[65vh] flex items-center justify-center text-center text-white overflow-hidden">
+    <img src="https://image.tmdb.org/t/p/original/rSPw7tgCH9c6NqICZef4kZjFOQ5.jpg" 
+         alt="hero" 
+         class="absolute inset-0 w-full h-full object-cover scale-105 opacity-40">
+    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/70 to-transparent"></div>
+    <div class="relative z-10 animate-fadeIn">
+      <h2 class="text-5xl md:text-6xl font-extrabold drop-shadow-lg">Discover Your Next Favorite Movie</h2>
+      <p class="mt-4 text-lg text-slate-300 max-w-2xl mx-auto">
+        Search a movie you love and get instant recommendations powered by AI.
+      </p>
+      <div class="mt-8 flex items-center justify-center gap-2">
+        <input id="searchInput" type="text" 
+               placeholder=" 🔍 Search by movie title..." 
+               class="w-80 md:w-96 px-5 py-3 rounded-full bg-slate-900/70 border border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 shadow-lg transition"/>
+        <button id="searchBtn" 
+                class="px-6 py-3 rounded-full bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition font-semibold shadow-md">
+          Search
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RESULTS GRID ===== -->
+  <main class="max-w-7xl mx-auto px-6 py-12">
+    <h3 class="text-2xl font-bold mb-6" id="resultTitle">Recommended Movies</h3>
+    <div id="grid" class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6"></div>
+
+    <!-- ===== MOVIE DETAILS ===== -->
+    <div id="movieDetails" class="mt-12 hidden">
+      <div class="bg-slate-900 p-6 rounded-2xl shadow-lg">
+        <div class="flex flex-col md:flex-row gap-6">
+          <img id="detailsPoster" class="w-full md:w-64 object-contain rounded-xl shadow-lg" />
+          <div>
+            <h2 id="detailsTitle" class="text-3xl font-bold mb-2"></h2>
+            <p id="detailsYearRating" class="text-gray-400 mb-4"></p>
+            <p id="detailsOverview" class="text-gray-300"></p>
+          </div>
+        </div>
+
+        <h3 class="text-2xl font-bold mt-8 mb-4">Similar Movies</h3>
+        <div id="similarGrid" class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="mt-12 py-8 border-t border-slate-800 text-center text-slate-400 text-sm">
+    <div>© 2025 Movieverse — Built with <span class="text-indigo-400">Flask</span> & Tailwind</div>
+    <div class="mt-2">Made by Ranit, Anirban, Suv, and Princess (Nilay)</div>
+  </footer>
+
+  <!-- ===== JS ===== -->
+  <script>
+    const grid = document.getElementById('grid');
+    const resultTitle = document.getElementById('resultTitle');
+    const heroSection = document.getElementById('heroSection');
+    const movieDetails = document.getElementById('movieDetails');
+    const detailsPoster = document.getElementById('detailsPoster');
+    const detailsTitle = document.getElementById('detailsTitle');
+    const detailsYearRating = document.getElementById('detailsYearRating');
+    const detailsOverview = document.getElementById('detailsOverview');
+    const similarGrid = document.getElementById('similarGrid');
+    const genreDropdown = document.getElementById('genreDropdown');
+    const genreToggle = document.getElementById('genreToggle');
+
+    // ===== Render Movies =====
+    function renderMovies(moviesList) {
+      grid.innerHTML = '';
+      if (!moviesList || moviesList.length === 0) {
+        grid.innerHTML = '<p class="text-gray-400 col-span-full">No movies found.</p>';
+        return;
+      }
+      moviesList.forEach(movie => {
+        const card = document.createElement('div');
+        card.className = "bg-slate-900 rounded-2xl overflow-hidden shadow-lg cursor-pointer transition transform hover:scale-105";
+        card.innerHTML = `
+          <img src="${movie.Poster_Link || 'https://via.placeholder.com/342x513?text=No+Image'}" 
+               alt="${movie.Series_Title}" class="w-full h-auto object-contain"/>
+          <div class="p-3">
+            <h4 class="font-semibold text-lg">${movie.Series_Title}</h4>
+            <p class="text-sm text-gray-400">${movie.IMDB_Rating} ⭐ • ${movie.Released_Year}</p>
+          </div>
+        `;
+        card.addEventListener('click', () => showMovieDetails(movie));
+        grid.appendChild(card);
+      });
+    }
+
+    // ===== Show Movie Details =====
+    function showMovieDetails(movie) {
+      movieDetails.classList.remove('hidden');
+      detailsPoster.src = movie.Poster_Link || 'https://via.placeholder.com/342x513?text=No+Image';
+      detailsTitle.innerText = movie.Series_Title;
+      detailsYearRating.innerText = `${movie.Released_Year} • ${movie.IMDB_Rating} ⭐`;
+      detailsOverview.innerText = movie.Overview || 'No description available.';
+
+      // Fetch similar movies
+      fetch('/genre', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ genre: movie.Genre.split(',')[0] || "" })
+      })
+      .then(res => res.json())
+      .then(similar => {
+        similarGrid.innerHTML = '';
+        similar.forEach(sim => {
+          if (sim.Series_Title === movie.Series_Title) return;
+          const simCard = document.createElement('div');
+          simCard.className = "bg-slate-900 rounded-2xl overflow-hidden shadow-lg cursor-pointer transition transform hover:scale-105";
+          simCard.innerHTML = `
+            <img src="${sim.Poster_Link || 'https://via.placeholder.com/342x513?text=No+Image'}" 
+                 alt="${sim.Series_Title}" class="w-full h-auto object-contain"/>
+            <div class="p-3">
+              <h4 class="font-semibold text-lg">${sim.Series_Title}</h4>
+              <p class="text-sm text-gray-400">${sim.IMDB_Rating} ⭐ • ${sim.Released_Year}</p>
+            </div>
+          `;
+          simCard.addEventListener('click', () => showMovieDetails(sim));
+          similarGrid.appendChild(simCard);
+        });
+      });
+
+      detailsPoster.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ===== Tabs =====
+    function loadPopular() {
+      resultTitle.innerText = "Popular Movies";
+      heroSection.scrollIntoView({ behavior: 'smooth' });
+      fetch('/popular').then(r => r.json()).then(renderMovies);
+    }
+
+    function loadGenre(genre) {
+      resultTitle.innerText = genre + " Movies";
+      heroSection.scrollIntoView({ behavior: 'smooth' });
+      fetch('/genre', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ genre })
+      }).then(r => r.json()).then(renderMovies);
+
+      genreDropdown.classList.add('hidden'); // hide dropdown after selecting
+    }
+
+    document.getElementById('homeTab').addEventListener('click', loadPopular);
+    document.getElementById('popularTab').addEventListener('click', loadPopular);
+    document.getElementById('aboutTab').addEventListener('click', () => {
+      resultTitle.innerText = "About Movieverse";
+      heroSection.scrollIntoView({ behavior: 'smooth' });
+      grid.innerHTML = '';
+      movieDetails.classList.add('hidden');
+      similarGrid.innerHTML = '';
+      grid.innerHTML = `<p class="text-gray-400 col-span-full text-center max-w-xl mx-auto">
+        Movieverse is a smart movie recommendation web app that uses IMDb ratings and genres to suggest the best movies.
+      </p>`;
+    });
+
+    // ===== Search =====
+    document.getElementById('searchBtn').addEventListener('click', () => {
+      const query = document.getElementById('searchInput').value.trim();
+      if (!query) return;
+      fetch('/search', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ title: query })
+      }).then(r => r.json()).then(renderMovies);
+    });
+
+    // ===== Genre Dropdown Behavior =====
+    genreToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      genreDropdown.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', () => genreDropdown.classList.add('hidden'));
+
+    // Populate genres dynamically
+    const genres = ["Action", "Horror", "Comedy", "Drama", "Thriller", "Sci-Fi", "Romance"]; // you can add more
+    genres.forEach(genre => {
+      const el = document.createElement('span');
+      el.className = 'block px-4 py-1 cursor-pointer hover:bg-slate-700 rounded genreOption';
+      el.dataset.genre = genre;
+      el.innerText = genre;
+      el.addEventListener('click', () => loadGenre(genre));
+      genreDropdown.appendChild(el);
+    });
+
+    // ===== Initial Load =====
+    loadPopular();
+  </script>
+
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn { animation: fadeIn 1.2s ease-out forwards; }
+  </style>
+</body>
+</html>
